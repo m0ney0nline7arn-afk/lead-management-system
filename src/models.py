@@ -18,8 +18,15 @@ class Manager(Base):
     email: Mapped[str] = mapped_column(String(254), unique=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 
-    leads: Mapped[list["Lead"]] = relationship(back_populates="manager")
-    tasks: Mapped[list["Task"]] = relationship(back_populates="manager")
+    leads: Mapped[list["Lead"]] = relationship(
+        back_populates="manager",
+        passive_deletes=True,
+    )
+
+    tasks: Mapped[list["Task"]] = relationship(
+        back_populates="manager",
+        passive_deletes=True,
+    )
 
 
 class Lead(Base):
@@ -33,35 +40,88 @@ class Lead(Base):
     message: Mapped[str | None] = mapped_column(Text)
     source: Mapped[str] = mapped_column(String(50))
     status: Mapped[str] = mapped_column(String(30), default="new")
-    assigned_to: Mapped[int | None] = mapped_column(ForeignKey("managers.id"))
+    assigned_to: Mapped[int | None] = mapped_column(
+        ForeignKey("managers.id", ondelete="SET NULL"),
+        nullable=True,
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
     next_follow_up: Mapped[datetime | None] = mapped_column(DateTime)
 
-    manager: Mapped["Manager | None"] = relationship(back_populates="leads")
-    activities: Mapped[list["Activity"]] = relationship(back_populates="lead")
-    tasks: Mapped[list["Task"]] = relationship(back_populates="lead")
+    manager: Mapped["Manager | None"] = relationship(
+        back_populates="leads"
+    )
+
+    activities: Mapped[list["Activity"]] = relationship(
+        back_populates="lead",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+    tasks: Mapped[list["Task"]] = relationship(
+        back_populates="lead",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
 
 
 class Activity(Base):
     __tablename__ = "activities"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    lead_id: Mapped[int] = mapped_column(ForeignKey("leads.id"))
+    lead_id: Mapped[int] = mapped_column(
+        ForeignKey("leads.id", ondelete="CASCADE"),
+        nullable=False,
+    )
     activity_type: Mapped[str] = mapped_column(String(50))
     description: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
 
-    lead: Mapped["Lead"] = relationship(back_populates="activities")
+    lead: Mapped["Lead"] = relationship(
+        back_populates="activities"
+    )
 
 
 class Task(Base):
     __tablename__ = "tasks"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    lead_id: Mapped[int] = mapped_column(ForeignKey("leads.id"))
-    assigned_to: Mapped[int] = mapped_column(ForeignKey("managers.id"))
-    due_date: Mapped[datetime] = mapped_column(DateTime)
-    status: Mapped[str] = mapped_column(String(30), default="pending")
 
-    lead: Mapped["Lead"] = relationship(back_populates="tasks")
-    manager: Mapped["Manager"] = relationship(back_populates="tasks")
+    lead_id: Mapped[int] = mapped_column(
+        ForeignKey("leads.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+
+    assigned_to: Mapped[int | None] = mapped_column(
+        ForeignKey("managers.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    title: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+    )
+
+    description: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
+
+    due_date: Mapped[datetime | None] = mapped_column(
+        DateTime,
+        nullable=True,
+    )
+
+    status: Mapped[str] = mapped_column(
+        String(30),
+        default="pending",
+        nullable=False,
+    )
+
+    lead: Mapped["Lead"] = relationship(
+        back_populates="tasks",
+    )
+
+    manager: Mapped["Manager | None"] = relationship(
+        back_populates="tasks",
+    )
