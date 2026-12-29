@@ -7,6 +7,7 @@ from fastapi import HTTPException
 
 from src.models import Activity, Lead, Manager, Task
 from src.schemas import LeadCreate, LeadUpdate
+from src.domain import attach_contact, ensure_source, record_stage
 
 
 def apply_date_filters(
@@ -70,6 +71,9 @@ def create_lead(db: Session, lead: LeadCreate):
 
     db.add(db_lead)
     db.flush()
+    attach_contact(db, db_lead)
+    ensure_source(db, db_lead.source)
+    record_stage(db, db_lead, None, db_lead.status)
 
     activity = Activity(
         lead_id=db_lead.id,
@@ -160,6 +164,19 @@ def update_lead(db: Session, lead: Lead, data: LeadUpdate):
 
     for key, value in data.model_dump().items():
         setattr(lead, key, value)
+
+    if lead.contact_id:
+        from src.models import Contact
+        contact = db.get(Contact, lead.contact_id)
+        if contact:
+            for key in ("name", "email", "phone"):
+                setattr(contact, key, getattr(lead, key))
+            for linked in db.query(Lead).filter_by(contact_id=contact.id).all():
+                for key in ("name", "email", "phone"):
+                    setattr(linked, key, getattr(contact, key))
+    else:
+        attach_contact(db, lead)
+    ensure_source(db, lead.source)
 
     db.add(Activity(
         lead_id=lead.id,
@@ -340,6 +357,7 @@ def update_lead_status(
         return lead
 
     lead.status = new_status
+    record_stage(db, lead, old_status, new_status)
 
     activity = Activity(
         lead_id=lead.id,
@@ -605,6 +623,7 @@ def get_lead_analytics(
         "contacted",
         "qualified",
         "proposal",
+        "negotiation",
         "won",
         "lost",
     ]

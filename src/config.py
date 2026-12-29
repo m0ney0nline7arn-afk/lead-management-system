@@ -23,5 +23,5 @@ if not isinstance(getattr(logging, LOG_LEVEL, None), int):
     )
 
 
-DATABASE_PATH = BASE_DIR / "data" / "leads.db"
+DATABASE_PATH = Path(os.getenv("LEAD_DATABASE_PATH", str(BASE_DIR / "data" / "leads.db"))).resolve()
 DATABASE_URL = f"sqlite:///{DATABASE_PATH.as_posix()}"

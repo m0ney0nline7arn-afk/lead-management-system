@@ -35,8 +35,12 @@ SessionLocal = sessionmaker(
 
 def init_db() -> None:
     from src import models
+    from src.migrations import migrate_existing_database
+    from src.config import DATABASE_PATH
 
+    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
     Base.metadata.create_all(bind=engine)
+    migrate_existing_database(engine)
 
 
 def get_db() -> Generator[Session, None, None]:

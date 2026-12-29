@@ -138,7 +138,7 @@ def create_lead(data: LeadCreate, db: Session = Depends(get_db)):
 def get_leads(
     status: Literal[
         "new", "contacted", "qualified",
-        "proposal", "won", "lost"
+        "proposal", "negotiation", "won", "lost"
     ] | None = None,
     source: str | None = None,
     search: str | None = None,

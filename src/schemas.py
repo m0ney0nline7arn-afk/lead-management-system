@@ -71,6 +71,7 @@ class LeadStatusUpdate(BaseModel):
         "contacted",
         "qualified",
         "proposal",
+        "negotiation",
         "won",
         "lost",
     ]

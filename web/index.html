@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lead Desk · Рабочее место</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 40 40" fill="none"><path d="M9 24 17 16 23 22 32 11" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="11" r="3" fill="white"/></svg></div><div><strong>Lead Desk</strong><small>Рабочее место</small></div></div>
+      <div class="nav-caption">ОСНОВНОЕ</div>
+      <nav id="nav"></nav>
+      <div class="sidebar-bottom"><div class="workspace-icon">LD</div><div><strong>Локальная база</strong><small><i class="dot"></i> Подключена</small></div></div>
+    </aside>
+    <main>
+      <header class="topbar"><div class="crumb">Рабочее место <span>/</span> <b id="crumb">Обзор</b></div><div class="top-meta"><span class="dot"></span> Локальный режим</div></header>
+      <div id="content" class="content"><div class="empty">Загрузка рабочего места…</div></div>
+    </main>
+  </div>
+  <dialog id="modal"><div class="modal-head"><h2 id="modal-title"></h2><button class="icon-btn" data-close aria-label="Закрыть">×</button></div><div id="modal-body"></div></dialog>
+  <div id="toast" role="status"></div>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

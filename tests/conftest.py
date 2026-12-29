@@ -8,7 +8,8 @@ from src.main import app
 
 
 @pytest.fixture
-def client(tmp_path):
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr("src.main.init_db", lambda: None)
     db_path = tmp_path / "test.db"
 
     engine = create_engine(
